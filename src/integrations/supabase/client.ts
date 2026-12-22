@@ -1,0 +1,134 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "./types";
+
+function isNewSupabaseApiKey(value: string): boolean {
+  return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
+}
+
+// The public URL can be reachable only from the browser, so server requests go to the runtime URL of the same backend.
+function serverSupabaseUrl(publicUrl: string, supabaseKey: string): string | undefined {
+  if (typeof window !== "undefined" || typeof process === "undefined") return undefined;
+  const serverUrl = process.env["SUPABASE_URL"]?.replace(/\/+$/, "");
+  if (
+    !serverUrl ||
+    serverUrl === publicUrl ||
+    process.env["SUPABASE_PUBLISHABLE_KEY"] !== supabaseKey
+  )
+    return undefined;
+  return serverUrl;
+}
+
+function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof fetch {
+  const publicUrl = supabaseUrl.replace(/\/+$/, "");
+  const serverUrl = serverSupabaseUrl(publicUrl, supabaseKey);
+  return (input, init) => {
+    const headers = new Headers(
+      typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
+    );
+
+    if (init?.headers) {
+      new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+    }
+
+    // New Supabase API keys are opaque strings, not bearer JWTs.
+    if (
+      isNewSupabaseApiKey(supabaseKey) &&
+      headers.get("Authorization") === `Bearer ${supabaseKey}`
+    ) {
+      headers.delete("Authorization");
+    }
+
+    headers.set("apikey", supabaseKey);
+    if (serverUrl) {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.startsWith(`${publicUrl}/`)) {
+        const target = serverUrl + url.slice(publicUrl.length);
+        const request =
+          typeof input === "string" || input instanceof URL ? target : new Request(target, input);
+        return fetch(request, { ...init, headers });
+      }
+    }
+    return fetch(input, { ...init, headers });
+  };
+}
+
+function supabaseEnv() {
+  // Use import.meta.env for client-side (Vite build-time replacement)
+  // Fall back to process.env for SSR (server-side rendering)
+  const url =
+    import.meta.env["VITE_SUPABASE_URL"] ||
+    (typeof process !== "undefined" ? process.env["SUPABASE_URL"] : undefined);
+  const key =
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+    (typeof process !== "undefined" ? process.env["SUPABASE_PUBLISHABLE_KEY"] : undefined);
+  return { url, key };
+}
+
+/** False when the deployment has no Supabase env vars yet. Public pages
+ *  must still render; only auth/data features are unavailable. */
+export const isSupabaseConfigured = Boolean(supabaseEnv().url && supabaseEnv().key);
+
+export const SUPABASE_UNAVAILABLE_MESSAGE =
+  "Service unavailable: Supabase is not configured on this deployment yet.";
+
+function unavailableError() {
+  return new Error(SUPABASE_UNAVAILABLE_MESSAGE);
+}
+
+/**
+ * Stand-in client used when Supabase env vars are missing, so importing or
+ * touching `supabase` never throws and crashes the whole page. Every call
+ * resolves with an error result (the shape callers already handle), auth
+ * reports "no session", and query builders stay chainable/awaitable.
+ */
+function createUnavailableClient() {
+  const result = () => ({
+    data: { session: null, user: null, subscription: { unsubscribe() {} } },
+    error: unavailableError(),
+    count: null,
+  });
+  const chain: unknown = new Proxy(function () {}, {
+    get(_target, prop) {
+      if (prop === "then") {
+        return (resolve: (value: ReturnType<typeof result>) => void) => resolve(result());
+      }
+      return chain;
+    },
+    apply() {
+      return chain;
+    },
+  });
+  console.warn(`[Supabase] ${SUPABASE_UNAVAILABLE_MESSAGE}`);
+  return chain as ReturnType<typeof createClient<Database>>;
+}
+
+function createSupabaseClient() {
+  const { url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY } = supabaseEnv();
+
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    return createUnavailableClient();
+  }
+
+  const client = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    global: {
+      fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
+    },
+    auth: {
+      storage: typeof window !== "undefined" ? window.localStorage : undefined,
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  });
+  return client;
+}
+
+let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
+
+// Import the supabase client like this:
+// import { supabase } from "@/integrations/supabase/client";
+export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>, {
+  get(_, prop, receiver) {
+    if (!_supabase) _supabase = createSupabaseClient();
+    return Reflect.get(_supabase, prop, receiver);
+  },
+});
