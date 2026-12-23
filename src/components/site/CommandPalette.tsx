@@ -11,7 +11,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { articles } from "@/data/articles";
-import { clinicContact } from "@/data/clinic";
+import { clinicContact, egp, services } from "@/data/clinic";
 import { roleHome, useAuth } from "@/lib/auth";
 
 /** Ctrl/Cmd+K: jump to any page or article. */
@@ -70,6 +70,18 @@ export function CommandPalette({
           >
             <UserRound /> {t(role ? "صفحتي" : "تسجيل الدخول")}
           </CommandItem>
+        </CommandGroup>
+        <CommandGroup heading={t("خدماتنا وأسعارها")}>
+          {services.map((s) => (
+            <CommandItem
+              key={s.name}
+              value={`${s.name} ${t(s.name)}`}
+              onSelect={run(() => void navigate({ to: "/", hash: "prices" }))}
+            >
+              <span className="flex-1">{t(s.name)}</span>
+              <span className="text-muted-foreground">{egp(s.price, language)}</span>
+            </CommandItem>
+          ))}
         </CommandGroup>
         <CommandGroup heading={t("المقالات")}>
           {articles.map((a) => (

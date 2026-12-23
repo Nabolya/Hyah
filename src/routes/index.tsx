@@ -1,12 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowUpRight, Baby, HeartPulse, Search, ShieldCheck, Stethoscope, X } from "lucide-react";
-import { services, egp } from "@/data/clinic";
+import { useEffect, useState } from "react";
+import {
+  Activity,
+  ArrowUpRight,
+  Baby,
+  ScanHeart,
+  HeartPulse,
+  Search,
+  ShieldCheck,
+  Stethoscope,
+  X,
+} from "lucide-react";
+import { doctors as fallbackDoctors, services, egp } from "@/data/clinic";
+import { BuilderHero } from "@/components/site/BuilderHero";
+import { fetchPublicDoctors, type PublicDoctor } from "@/lib/clinic-data";
 import { articles } from "@/data/articles";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ContactSection } from "@/components/ContactSection";
 import { usePreferences } from "@/components/Preferences";
-import { Reveal } from "@/components/Reveal";
+import { CountUp, Reveal } from "@/components/Reveal";
 import { BrandFooter } from "@/components/Brand";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { CallDepartment, EmergencyButton, WarningList } from "@/components/site/Emergency";
@@ -79,6 +91,16 @@ const careAreas = [
     desc: "تقييم كامل لأسباب تأخر الحمل وخطة علاج مناسبة لحالتك خطوة بخطوة.",
   },
   {
+    icon: ScanHeart,
+    title: "سونار 3D و4D",
+    desc: "سونار تشوهات ومتابعة نمو الجنين، وصور 4D تشوفي بيها ملامح البيبي.",
+  },
+  {
+    icon: Activity,
+    title: "الحمل الخطر والعناية بعد الولادة",
+    desc: "متابعة خاصة للضغط والسكري والحمل الخطر، ودعم كامل بعد الولادة والرضاعة.",
+  },
+  {
     icon: ShieldCheck,
     title: "الفحص الدوري والوقاية",
     desc: "مسحة عنق الرحم، فحص الثدي، ومتابعة ما بعد الولادة وانقطاع الطمث.",
@@ -98,6 +120,23 @@ function Index() {
   const [notice, setNotice] = useState<HomeNotice | null>(searchNotice ?? null);
   const [week, setWeek] = useState(24);
   const [priceQuery, setPriceQuery] = useState("");
+
+  // Live list from the database, so new doctor accounts appear by themselves.
+  const [liveDoctors, setLiveDoctors] = useState<PublicDoctor[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPublicDoctors()
+      .then((rows) => {
+        if (!cancelled && rows?.length) setLiveDoctors(rows);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const doctors =
+    liveDoctors ??
+    fallbackDoctors.map((d) => ({ ...d, specialty: "نساء وتوليد", specialtyEn: null }));
 
   const q = priceQuery.trim().toLowerCase();
   const shownServices = services.filter((s) => `${s.name} ${t(s.name)}`.toLowerCase().includes(q));
@@ -133,46 +172,40 @@ function Index() {
           </div>
         )}
 
-        {/* Hero: the 40-week dial */}
-        <section className="mx-auto max-w-7xl px-3 pt-3">
-          <div className="bg-night overflow-hidden rounded-4xl px-5 py-10 sm:px-12 sm:py-14">
-            <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-              <div className="hero-rise">
-                <h1 className="font-display text-4xl font-extrabold leading-[1.25] sm:text-6xl sm:leading-[1.2]">
-                  {t("رعاية تبدأ من الحياة")}
-                </h1>
-                <p className="mt-5 max-w-lg text-lg leading-relaxed opacity-80">
-                  {t(
-                    "احجزي موعدك، تابعي حملك أسبوعاً بأسبوع، واحتفظي بأشعتك وتقاريرك في مكان آمن — بخصوصية كاملة وبدون انتظار.",
-                  )}
-                </p>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link
-                    to={bookHref}
-                    className="btn-grow rounded-full bg-glow px-7 py-3.5 font-semibold text-[#2a1036]"
-                  >
-                    {t(session ? "صفحتي" : "احجزي موعدك")}
-                  </Link>
-                  <Link
-                    to="/pregnancy"
-                    className="rounded-full border border-white/30 px-7 py-3.5 font-semibold hover:bg-white/10"
-                  >
-                    {t("احسبي ميعاد ولادتك")}
-                  </Link>
+        <BuilderHero />
+
+        <div className="mx-auto max-w-6xl space-y-24 px-4 pt-16">
+          {/* Department in numbers */}
+          <Reveal>
+            <dl className="grid grid-cols-2 gap-6 rounded-4xl border bg-card p-6 text-center shadow-soft md:grid-cols-4">
+              {[
+                { value: careAreas.length, suffix: "", label: "مجالات رعاية" },
+                { value: 40, suffix: "", label: "أسبوع متابعة حمل" },
+                { value: 24, suffix: "/7", label: "طوارئ ولادة" },
+                { value: doctors.length, suffix: "", label: "أطباء القسم" },
+              ].map((stat) => (
+                <div key={stat.label} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-sm text-muted-foreground">{t(stat.label)}</dt>
+                  <dd className="font-display text-4xl font-bold text-primary">
+                    <CountUp value={stat.value} />
+                    {stat.suffix}
+                  </dd>
                 </div>
-                <p className="mt-8 text-sm opacity-60">
-                  {t("القسم تحت إدارة د. أشرقت · د. محمد حسام · د. يوسف نبيل")}
-                </p>
-              </div>
-              <div className="hero-rise" style={{ animationDelay: "150ms" }}>
+              ))}
+            </dl>
+          </Reveal>
+
+          {/* Week-by-week dial */}
+          <Reveal>
+            <section className="bg-night rounded-4xl px-5 py-10 sm:px-10">
+              <h2 className={`${heading} text-center`}>{t("رحلة الحمل أسبوعاً بأسبوع")}</h2>
+              <div className="mt-8">
                 <WeekDial week={week} onWeekChange={setWeek} />
               </div>
-            </div>
-            <WeekNotes week={week} className="mx-auto mt-10 max-w-6xl" />
-          </div>
-        </section>
+              <WeekNotes week={week} className="mt-10" />
+            </section>
+          </Reveal>
 
-        <div className="mx-auto max-w-6xl space-y-24 px-4 pt-24">
           {/* Care areas */}
           <Reveal>
             <section>
@@ -271,6 +304,35 @@ function Index() {
                 <WarningList />
               </div>
               <CallDepartment className="mt-7" />
+            </section>
+          </Reveal>
+
+          {/* Doctors: live from the database when available */}
+          <Reveal>
+            <section>
+              <h2 className={heading}>{t("أطباء القسم")}</h2>
+              <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {doctors.map((d) => {
+                  const name = language === "ar" ? d.name : (d.nameEn ?? d.name);
+                  return (
+                    <li
+                      key={d.id}
+                      className="rounded-3xl border bg-card p-6 text-center shadow-soft"
+                    >
+                      <span
+                        aria-hidden
+                        className="mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary"
+                      >
+                        {name.replace(/^د\.\s*|^Dr\.\s*/, "").charAt(0)}
+                      </span>
+                      <h3 className="mt-4 font-display text-lg font-semibold">{name}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {language === "ar" ? d.specialty : (d.specialtyEn ?? t(d.specialty))}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
           </Reveal>
 

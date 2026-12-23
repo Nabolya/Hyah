@@ -11,21 +11,23 @@ A bilingual (Arabic RTL and English) web system for an Obstetrics & Gynecology d
 ## Features
 
 **Public site**
-- Interactive 40-week pregnancy dial on the home page
+- Home hero with a live price estimate for a visit
+- 40-week pregnancy dial with a size picture for each stage
 - Due-date calculator, kick counter and contraction timer (`/pregnancy`)
 - Pregnancy warning signs with a one-tap call button on public pages
 - Quick search across the site (`Ctrl + K`)
-- Services and prices, awareness library, FAQ and contact form
+- Services and prices, live doctors list, FAQ, contact form and WhatsApp link
+- Awareness library with saved articles and a newsletter sign-up
 - Arabic and English, light and dark, reduced-motion support
 
 **Dashboards**
 
 | Role | Can do |
 | --- | --- |
-| Patient | Book and cancel appointments, add them to a calendar, view bills, upload scans and reports, print her file |
+| Patient | Book and cancel appointments, add them to a calendar, view bills, use the pregnancy tools, upload scans and reports, print her file |
 | Nurse | Record vitals and add tasks |
-| Doctor | See own patients and appointments, mark visits completed, upload files, set weekly schedule |
-| Admin | Create staff accounts, manage billing, view statistics, export CSV, read contact messages |
+| Doctor | See own patients and appointments, mark visits completed, upload files, set weekly schedule, submit articles |
+| Admin | Create staff accounts, manage billing, view statistics, export CSV, read contact messages, approve articles |
 
 ## Built with
 
@@ -41,7 +43,7 @@ You need Node.js 22.12 or newer and a free [Supabase](https://supabase.com) proj
    cp .env.example .env
    ```
 2. **Fill in `.env`** with the values from your Supabase project settings. `SUPABASE_SERVICE_ROLE_KEY` is server-only. Never commit it or give it a `VITE_` prefix.
-3. **Create the database.** In the Supabase SQL editor, run every file in `drizzle/migrations/` in order, from `0000` to `0008`.
+3. **Create the database.** In the Supabase SQL editor, run every file in `drizzle/migrations/` in order, from `0000` to `0011`.
 4. **Start**
    ```bash
    npm run dev
@@ -80,7 +82,6 @@ Import the repository into a host such as Vercel and add the variables from `.en
 
 - Phone numbers, address and email in `src/data/clinic.ts` are placeholders.
 - The medical content is for awareness only and should be reviewed by a doctor.
-- The article management page (`/library-admin`) is a preview and does not save changes.
 
 ## Team
 

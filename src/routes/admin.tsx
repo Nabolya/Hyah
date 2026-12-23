@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -581,6 +581,17 @@ function Admin() {
             )}
           </Panel>
           <BillingPanel patients={data.patients} services={data.services} />
+          <Panel title="مقالات المكتبة">
+            <p className="text-sm text-muted-foreground">
+              {t("مقالات الأطباء لا تُنشر إلا بعد قبول الأدمن.")}
+            </p>
+            <Link
+              to="/library-admin"
+              className="mt-3 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+            >
+              {t("مراجعة المقالات")}
+            </Link>
+          </Panel>
           <ScheduleAdminPanel doctors={data.doctors} />
           <div className="grid gap-6 md:grid-cols-2">
             <Panel title="قائمة الأسعار">

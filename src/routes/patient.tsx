@@ -6,6 +6,7 @@ import { Shell, Panel, Table } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { PatientCard } from "@/components/PatientCard";
 import { PatientSummary } from "@/components/PatientSummary";
+import { PatientPregnancy } from "@/components/site/PatientPregnancy";
 import { ScansPanel } from "@/components/ScansPanel";
 import { BookingSection } from "@/components/BookingSection";
 import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
@@ -80,14 +81,17 @@ function PatientPage() {
         </Panel>
       ) : !p ? (
         // New patient with no record yet: profile creation + booking.
-        <BookingSection
-          userId={session!.user.id}
-          accountName={(session!.user.user_metadata?.["full_name"] as string | undefined) ?? ""}
-          patient={null}
-          doctors={data.doctors}
-          services={data.services}
-          onChanged={() => void query.refetch()}
-        />
+        <>
+          <PatientPregnancy />
+          <BookingSection
+            userId={session!.user.id}
+            accountName={(session!.user.user_metadata?.["full_name"] as string | undefined) ?? ""}
+            patient={null}
+            doctors={data.doctors}
+            services={data.services}
+            onChanged={() => void query.refetch()}
+          />
+        </>
       ) : (
         <>
           {isAdmin && (
@@ -105,6 +109,7 @@ function PatientPage() {
             </select>
           )}
           <PatientSummary p={p} nextVisit={nextVisitLabel} />
+          <PatientPregnancy initialWeek={p.pregnancyWeek} />
           <PatientCard p={p} />
           <button
             type="button"

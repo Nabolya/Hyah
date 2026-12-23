@@ -641,6 +641,43 @@ const english: Record<string, string> = {
   "تصدير المرضى (CSV)": "Export patients (CSV)",
   "تصدير المواعيد (CSV)": "Export appointments (CSV)",
   "طباعة ملفي": "Print my file",
+  "بعد 3 انقباضات اتصلي بالقسم، وبعد 5 تعالي فوراً.":
+    "After 3 contractions call the department; after 5 come in immediately.",
+  "اتصلي بالإسعاف أو تعالي المستشفى فوراً.": "Call an ambulance or come to hospital now.",
+  "اتصلي بالقسم أو تعالي للكشف.": "Call the department or come in for a checkup.",
+  "انقباضات في آخر ساعتين": "contractions in the last two hours",
+  "الإسعاف 123": "Ambulance 123",
+  "مقالات المكتبة": "Library articles",
+  "مقالات الأطباء لا تُنشر إلا بعد قبول الأدمن.":
+    "Doctor articles are published only after an admin accepts them.",
+  "مقالك لا يُنشر إلا بعد قبول الأدمن.": "Your article is published only after an admin accepts it.",
+  "مراجعة المقالات": "Review articles",
+  "تعديل مقال وإعادة إرساله للمراجعة": "Edit and resubmit an article",
+  "إضافة مقال جديد": "Add a new article",
+  "إضافة مقالات ومراجعتها قبل النشر": "Add articles and review them before publishing",
+  "راسلينا على واتساب": "Message us on WhatsApp",
+  "سونار 3D و4D": "3D & 4D ultrasound",
+  "سونار تشوهات ومتابعة نمو الجنين، وصور 4D تشوفي بيها ملامح البيبي.":
+    "Anomaly and growth scans, plus 4D images of your baby's features.",
+  "الحمل الخطر والعناية بعد الولادة": "High-risk pregnancy & postnatal care",
+  "متابعة خاصة للضغط والسكري والحمل الخطر، ودعم كامل بعد الولادة والرضاعة.":
+    "Special follow-up for blood pressure, diabetes and high-risk pregnancy, with full postnatal and breastfeeding support.",
+  "أم حامل تحتضن بطنها — رسم توضيحي": "Pregnant mother cradling her belly — illustration",
+  "رحلة الحمل أسبوعاً بأسبوع": "Your pregnancy journey, week by week",
+  "أطباء القسم": "Our doctors",
+  "مجالات رعاية": "Care areas",
+  "أسبوع متابعة حمل": "Weeks of tracking",
+  "طوارئ ولادة": "Birth emergencies",
+  "تقدير مبدئي": "Estimate",
+  خدمة: "services",
+  زيارتك: "Your visit",
+  إضافات: "Extras",
+  الخطوات: "Steps",
+  الإضافات: "Extras",
+  الحجز: "Booking",
+  قللي: "Less",
+  زودي: "More",
+  شيلي: "Remove",
 };
 
 /**

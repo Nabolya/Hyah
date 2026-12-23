@@ -180,6 +180,29 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function ScrollProgress() {
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScale(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return <div aria-hidden className="scroll-progress" style={{ transform: `scaleX(${scale})` }} />;
+}
+
+function PageTransition({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return (
+    <div key={pathname} className="page-enter">
+      {children}
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -189,7 +212,10 @@ function RootComponent() {
         <AuthProvider>
           <RouteProgress />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
+          <ScrollProgress />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
           <Toaster richColors closeButton position="top-center" />
         </AuthProvider>
       </PreferencesProvider>

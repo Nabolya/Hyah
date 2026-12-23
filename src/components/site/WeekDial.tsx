@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { usePreferences } from "@/components/Preferences";
+import { FruitView } from "@/components/site/Fruit";
 import { MAX_WEEK, MIN_WEEK, stageForWeek, trimesterName, trimesterOf } from "@/lib/pregnancy";
 
 const R = 132;
 const C = 2 * Math.PI * R;
 
 /**
- * The 40-week dial: the orb from the Hayah mark grows with the pregnancy.
+ * The 40-week dial: the fruit in the middle grows with the pregnancy.
  * Always rendered on the aubergine stage (bg-night).
  */
 export function WeekDial({
@@ -20,8 +21,6 @@ export function WeekDial({
   const [own, setOwn] = useState(24);
   const week = Math.min(Math.max(controlled ?? own, MIN_WEEK), MAX_WEEK);
   const stage = stageForWeek(week);
-  const progress = (week - MIN_WEEK) / (MAX_WEEK - MIN_WEEK);
-  const orb = 26 + progress * 74; // percent of the dial
 
   return (
     <div>
@@ -48,24 +47,12 @@ export function WeekDial({
             style={{ transition: "stroke-dashoffset 0.5s ease" }}
           />
         </svg>
-        <div className="absolute inset-[9%] grid place-items-center">
-          <div
-            aria-hidden
-            className="animate-breathe absolute rounded-full"
-            style={{
-              width: `${orb}%`,
-              height: `${orb}%`,
-              background: "radial-gradient(circle at 38% 32%, #fff3ea, #ffb48f 42%, #a63d75 100%)",
-              boxShadow: "0 0 60px rgb(255 180 143 / 0.45)",
-              transition: "width 0.5s ease, height 0.5s ease",
-            }}
-          />
-          <div className="relative text-center text-[#2a1036]">
-            <div className="rounded-3xl bg-white/90 px-4 py-2 shadow-lift">
-              <div className="text-xs font-medium">{t("الأسبوع")}</div>
-              <div className="font-display text-4xl font-bold leading-none">{week}</div>
-            </div>
-          </div>
+        <div className="absolute inset-[9%]">
+          <FruitView week={week} />
+        </div>
+        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-3xl bg-white px-5 py-2 text-center text-[#2a1036] shadow-lift">
+          <div className="text-xs font-medium">{t("الأسبوع")}</div>
+          <div className="font-display text-4xl font-bold leading-none">{week}</div>
         </div>
       </div>
 
@@ -88,7 +75,11 @@ export function WeekDial({
             onWeekChange?.(next);
           }}
           className="week-range w-full"
-          style={{ "--fill": `${progress * 100}%` } as React.CSSProperties}
+          style={
+            {
+              "--fill": `${((week - MIN_WEEK) / (MAX_WEEK - MIN_WEEK)) * 100}%`,
+            } as React.CSSProperties
+          }
         />
       </label>
     </div>

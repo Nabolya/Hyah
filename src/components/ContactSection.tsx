@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send, Siren } from "lucide-react";
+import { CheckCircle2, Clock, Mail, MapPin, Phone, Send, Siren, MessageCircle } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
 import { sendContactMessage } from "@/lib/extras";
 import { isSupabaseConfigured } from "@/integrations/supabase/client";
@@ -102,6 +102,17 @@ export function ContactSection() {
             </li>
             <li className="flex items-center gap-3">
               <Clock className="size-4 shrink-0 text-primary" /> {t(clinicContact.hours)}
+            </li>
+            <li className="flex items-center gap-3">
+              <MessageCircle className="size-4 shrink-0 text-primary" />
+              <a
+                href={`https://wa.me/2${clinicContact.phones[0]!.replaceAll(" ", "")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-primary hover:underline"
+              >
+                {t("راسلينا على واتساب")}
+              </a>
             </li>
             <li className="flex items-center gap-3 font-medium text-foreground">
               <Siren className="size-4 shrink-0 text-primary" /> {t(clinicContact.emergency)}

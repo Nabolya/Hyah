@@ -2,6 +2,7 @@ import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePreferences } from "@/components/Preferences";
 import { CallDepartment } from "@/components/site/Emergency";
+import { assessContractions } from "@/lib/contraction-alert";
 import { contractionStats, type Contraction } from "@/lib/pregnancy";
 
 /** Saved per browser only; nothing leaves the device. */
@@ -50,17 +51,24 @@ export function KickCounter() {
       <p className="mt-1 text-sm text-muted-foreground">
         {t("اضغطي مع كل حركة. لو الحركة أقل من المعتاد اتصلي فوراً، ما تستنيش العدد يكمل.")}
       </p>
-      <div className="mt-6 grid place-items-center">
+      <div className="mt-6 grid min-h-56 place-items-center">
         <button
           type="button"
           onClick={() =>
             setState((s) => ({ count: s.count + 1, started: s.started ?? Date.now() }))
           }
-          className="relative grid size-40 place-items-center rounded-full bg-primary text-primary-foreground shadow-lift"
+          className="relative grid place-items-center rounded-full bg-primary text-primary-foreground shadow-lift transition-all duration-500 ease-out active:scale-95"
+          style={{
+            width: 144 + Math.min(state.count, 10) * 7,
+            height: 144 + Math.min(state.count, 10) * 7,
+          }}
         >
           <span key={state.count} className="animate-in zoom-in-50">
             <span className="block font-display text-5xl font-bold">{state.count}</span>
             <span className="block text-sm opacity-80">{t("ركلة")}</span>
+            <span className="block text-xs opacity-70" dir="ltr">
+              {Math.min(state.count, 10)} / 10
+            </span>
           </span>
         </button>
       </div>
@@ -91,6 +99,7 @@ export function ContractionTimer() {
   }, [start]);
 
   const stats = contractionStats(list);
+  const { level, count } = assessContractions(list);
   const elapsed = start == null ? 0 : Math.max(0, Math.floor((now - start) / 1000));
 
   function toggle() {
@@ -143,15 +152,37 @@ export function ContractionTimer() {
           ))}
         </dl>
       )}
-      {stats?.active && (
+      {level === "watch" && (
+        <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+          {t("بعد 3 انقباضات اتصلي بالقسم، وبعد 5 تعالي فوراً.")}
+        </p>
+      )}
+      {(level === "call" || level === "urgent") && (
         <div
           role="alert"
           className="mt-4 rounded-2xl border border-destructive/40 bg-destructive/5 p-4"
         >
-          <p className="mb-3 font-semibold">
-            {t("الانقباضات متقاربة ومنتظمة. اتصلي بالقسم دلوقتي.")}
+          <p className="font-semibold">
+            {t(
+              level === "urgent"
+                ? "اتصلي بالإسعاف أو تعالي المستشفى فوراً."
+                : "اتصلي بالقسم أو تعالي للكشف.",
+            )}{" "}
+            <span className="font-normal text-muted-foreground">
+              ({count} {t("انقباضات في آخر ساعتين")})
+            </span>
           </p>
-          <CallDepartment />
+          <div className="mt-3 flex flex-wrap gap-2">
+            {level === "urgent" && (
+              <a
+                href="tel:123"
+                className="rounded-full bg-destructive px-5 py-2.5 text-sm font-bold text-white"
+              >
+                {t("الإسعاف 123")}
+              </a>
+            )}
+            <CallDepartment />
+          </div>
         </div>
       )}
       {list.length > 0 && (
