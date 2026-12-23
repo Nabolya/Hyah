@@ -38,16 +38,8 @@ describe("contraction timing", () => {
       start: i * gapMin * 60_000,
       end: i * gapMin * 60_000 + seconds * 1000,
     }));
-  it("flags close, long, sustained contractions", () => {
-    expect(contractionStats(series(5, 60))).toMatchObject({
-      interval: 300,
-      duration: 60,
-      active: true,
-    });
-  });
-  it("does not flag far-apart or brief ones", () => {
-    expect(contractionStats(series(10, 60))?.active).toBe(false);
-    expect(contractionStats(series(5, 20))?.active).toBe(false);
+  it("averages length and start-to-start interval", () => {
+    expect(contractionStats(series(5, 60))).toEqual({ interval: 300, duration: 60 });
     expect(contractionStats([])).toBeNull();
   });
 });

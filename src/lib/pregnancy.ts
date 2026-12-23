@@ -69,7 +69,7 @@ export type WeekStage = {
 export const weekStages: WeekStage[] = [
   {
     from: 4,
-    size: { ar: "حبة خشخاش", en: "a poppy seed" },
+    size: { ar: "حبة توت صغيرة", en: "a small berry" },
     baby: {
       ar: "الجنين بيبدأ ينغرس ويتكوّن.",
       en: "The embryo is implanting and beginning to form.",
@@ -82,7 +82,7 @@ export const weekStages: WeekStage[] = [
   },
   {
     from: 8,
-    size: { ar: "حبة توت", en: "a raspberry" },
+    size: { ar: "حبة ليمون صغيرة", en: "a small lemon" },
     baby: {
       ar: "القلب بينبض، وأطراف صغيرة بتظهر.",
       en: "The heart is beating and tiny limbs are appearing.",
@@ -98,7 +98,7 @@ export const weekStages: WeekStage[] = [
   },
   {
     from: 12,
-    size: { ar: "ليمونة صغيرة", en: "a lime" },
+    size: { ar: "تفاحة", en: "an apple" },
     baby: {
       ar: "الأعضاء الأساسية اتكوّنت وبتكمل نموها.",
       en: "The main organs have formed and keep maturing.",
@@ -128,7 +128,7 @@ export const weekStages: WeekStage[] = [
   },
   {
     from: 24,
-    size: { ar: "كوز ذرة", en: "an ear of corn" },
+    size: { ar: "رأس قرنبيط", en: "a cauliflower" },
     baby: {
       ar: "الرئة بتتطور وليه مواعيد نوم وصحيان.",
       en: "Lungs are developing, with sleep and wake periods.",
@@ -158,7 +158,7 @@ export const weekStages: WeekStage[] = [
   },
   {
     from: 36,
-    size: { ar: "ثمرة شمام", en: "a cantaloupe" },
+    size: { ar: "بطيخة صغيرة", en: "a small watermelon" },
     baby: { ar: "الرئتين قربوا يكتملوا.", en: "The lungs are nearly ready." },
     you: {
       ar: "ضغط في الحوض والنفس أسهل شوية.",
@@ -196,9 +196,5 @@ export function contractionStats(list: Contraction[], last = 6) {
     values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length / 1000) : 0;
   const duration = avg(recent.map((c) => c.end - c.start));
   const interval = avg(recent.slice(1).map((c, i) => c.start - recent[i]!.start));
-  // "5-1-1": about 5 minutes apart, 1 minute long, for an hour.
-  const span = recent[recent.length - 1]!.start - recent[0]!.start;
-  const active =
-    recent.length >= 6 && interval > 0 && interval <= 330 && duration >= 45 && span >= 25 * 60_000;
-  return { duration, interval, active };
+  return { duration, interval };
 }
